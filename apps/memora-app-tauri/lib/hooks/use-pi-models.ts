@@ -36,6 +36,14 @@ export function usePiModels() {
     if (!isSettingsLoaded) {
       return;
     }
+    // Local-only fork: no cloud gateway. Skip the /v1/models fetch when
+    // the user has no cloud token so we don't 404 on the console.
+    if (!token) {
+      setPiModels([]);
+      setUpgradeEligibility(null);
+      setLoadingKey(null);
+      return;
+    }
     const controller = new AbortController();
 
     const fetchPiModels = async () => {

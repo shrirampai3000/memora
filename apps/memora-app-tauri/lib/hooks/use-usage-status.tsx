@@ -189,7 +189,10 @@ async function fetchUsageStatus(token: string | undefined): Promise<UsageStatus>
 export function useUsageStatusQuery(): UsageStatusQuery {
   const { settings, isSettingsLoaded } = useSettings();
   const token = settings.user?.token;
-  const requestKey = isSettingsLoaded ? token ?? "" : null;
+  // Memora runs local-only in this fork — the hosted /v1/usage endpoint
+  // is not reachable and the request 404s. Only fire the query when the
+  // user has an actual cloud token.
+  const requestKey = isSettingsLoaded && token ? token : null;
   const query = useQuery({
     queryKey: ["hosted-ai-usage", requestKey],
     queryFn: () => fetchUsageStatus(token ?? undefined),
